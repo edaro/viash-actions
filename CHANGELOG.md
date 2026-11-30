@@ -2,7 +2,13 @@
 
 ## Breaking changes
 
-* Removed `project/check-concurrent-pr`.
+* Removed `project/check-concurrent-pr` (PR #69).
+
+## New functionality
+
+* `pro/setup-vlint`: New action to install vlint (PR #58).
+
+* `pro/vlint`: New action to check the formatting of Viash configs and lint them with vlint (PR #58).
 
 ## Bug fixes
 
@@ -248,7 +254,7 @@
 
 ## New features
 
-* `pro/generate-documentation-qmd`: Added `working_directory` option. 
+* `pro/generate-documentation-qmd`: Added `working_directory` option.
 
 ## Bug fixes
 
