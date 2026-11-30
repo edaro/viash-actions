@@ -140,14 +140,9 @@ runs:
           else
             FULL_NAME="$NAMESPACE/$NAME"
           fi
-          # the variables below are read indirectly via ${!key}
-          # shellcheck disable=SC2034
           CONFIG=$(yq -r ".build_info.config // .info.config" "$yaml")
-          # shellcheck disable=SC2034
           SRC_DIR=$(dirname "$CONFIG")
-          # shellcheck disable=SC2034
           TARGET_DIR=$(dirname "$yaml")
-          # shellcheck disable=SC2034
           EXECUTABLE=$(yq -r ".build_info.executable // .info.executable" "$yaml")
 
           echo "Found Docker executable: $FULL_NAME"
