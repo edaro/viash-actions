@@ -10,9 +10,37 @@
 
 * `pro/vlint`: New action to check the formatting of Viash configs and lint them with vlint (PR #58).
 
+* `project/sync-and-cache`: Add `cache_hit` output (PR #61).
+
+## Minor changes
+
+* `ns-build`, `ns-list`: Run on Node 24 instead of the deprecated Node 20 (PR #66).
+
+* `.github/workflows/build.yaml`, `.github/workflows/test.yaml`: Add minimal `permissions` (PR #67).
+
+* Bump `actions/checkout` to v7, `actions/cache` to v6 and `docker/login-action` to v4 (PR #51, #53, #54, #55, #68).
+
+* `project/detect-changed-components`: Bump `tj-actions/changed-files` from v44 to v47.0.6 (PR #68).
+
+* Pin third-party actions by commit SHA and let Dependabot also update the composite actions (PR #68).
+
+* `project/sync-and-cache-s3`: Show the deprecation message as a warning (PR #62).
+
+* Fix action paths in the readme examples (PR #60).
+
+* Add a workflow for testing the `setup` action (PR #65).
+
 ## Bug fixes
 
 * `project/sync-and-cache`: Add `--delete` flag to sync commands so files removed from the remote source are also removed locally (PR #56).
+
+* `pro/build-nextflow-params`, `pro/build-nextflow-schemas`, `pro/generate-documentation-qmd`: Use `viash_pro_token` to look up the latest viash_tools release (PR #59).
+
+* `pro/generate-documentation-qmd`: Fix `write_index` input validation never catching invalid values (PR #64).
+
+* All composite actions and reusable workflows: Pass expressions to `run` scripts via `env` to prevent script injection (PR #70).
+
+* `project/detect-changed-components`: Fix detection of changed files with spaces or special characters in their path (PR #70).
 
 # viash-actions v6.7.3
 
