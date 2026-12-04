@@ -2,7 +2,7 @@ name: Sync and cache test resources specified by the project config
 author: Data Intuitive
 description: |
   Sync and cache test resources. This action will sync test resources from
-  different sources (e.g. s3, gs) and cache them for later use. The cache key is
+  different sources (e.g. s3, gs, LaminDB) and cache them for later use. The cache key is
   based on the hash of the test resources. For this action to work, the Viash
   project config should contain a list of test resources to sync.
 
@@ -10,6 +10,7 @@ description: |
 
     - `s3`: Syncs resources from an S3 bucket.
     - `gs`: Syncs resources from a Google Cloud Storage bucket.
+    - `lamin`: Syncs an artifact, or the artifacts of a collection, from a LaminDB instance.
     - Create a GitHub issue if you need support for other storage types.
 
   Example:
@@ -23,7 +24,25 @@ description: |
       - type: gs
         path: gs://my-bucket/my-other-folder
         dest: my-other-folder
+      - type: lamin
+        path: lamin://my-org/my-instance/collection/abcdEFGH12345678
+        dest: my-collection
   ```
+
+  LaminDB resources:
+
+    - `path` is `lamin://<owner>/<instance>/artifact/<uid>` or
+      `lamin://<owner>/<instance>/collection/<uid>`. A 20-character uid pins an
+      exact version, a 16-character stem uid resolves to the latest version.
+    - An artifact (a file or a folder) is downloaded to `dest`. The artifacts of a
+      collection are downloaded to `<dest>/<key>`; use the optional `strip_prefix`
+      to remove a prefix from each key.
+    - `dest` is replaced on every sync, so it cannot overlap with the `dest` of
+      another test resource.
+    - Public instances are read anonymously. For private instances, set the
+      `LAMIN_API_KEY` environment variable.
+      Note that synced resources end up in the GitHub Actions cache, which pull
+      requests (including those from forks) can restore.
 inputs:
   project_directory:
     required: false
@@ -67,6 +86,8 @@ runs:
         "
 
         test_resources=$(yq e "$yq_script" "_viash.yaml")
+        has_lamin=$(yq e '.info.test_resources | any_c((.type // (.path | sub("://.*", ""))) == "lamin")' "_viash.yaml")
+        echo "has_lamin=$has_lamin" >> "$GITHUB_OUTPUT"
 
         # fetch the test resource destination paths
         # todo: convert to absolute paths
@@ -84,6 +105,12 @@ runs:
         EOF
         HERE
 
+    - name: Set up uv
+      if: ${{ steps.test_resources.outputs.has_lamin == 'true' }}
+      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      with:
+        enable-cache: false
+
     # create cache_key key
     # this is the combined hash of all of the files across the different test resource sources
     - name: Create hash key
@@ -93,10 +120,17 @@ runs:
       env:
         TEST_RESOURCES: ${{ steps.test_resources.outputs.test_resources }}
         CACHE_KEY_PREFIX: ${{ inputs.cache_key_prefix }}
+        HAS_LAMIN: ${{ steps.test_resources.outputs.has_lamin }}
+        LAMIN_MANIFEST: ${{ runner.temp }}/sync_and_cache_lamin.json
       run: |
         if [ -z "$TEST_RESOURCES" ]; then
           echo "cache_key=" >> "$GITHUB_OUTPUT"
           exit 0
+        fi
+
+        # look up the exact versions of the lamin resources
+        if [ "$HAS_LAMIN" == "true" ]; then
+          uv run --script "$GITHUB_ACTION_PATH/lamin_sync.py" resolve "$LAMIN_MANIFEST"
         fi
 
         function s3_ls() {
@@ -126,6 +160,8 @@ runs:
                 s3_ls "$path"
               elif [ "$type" == "gs" ]; then
                 gs_ls "$path"
+              elif [ "$type" == "lamin" ]; then
+                jq --arg path "$path" '.[] | select(.path == $path)' "$LAMIN_MANIFEST"
               else
                 echo "Unsupported storage type: '$type' for bucket '$path'."
                 exit 1
@@ -178,6 +214,9 @@ runs:
       working-directory: ${{ inputs.project_directory }}
       env:
         TEST_RESOURCES: ${{ steps.test_resources.outputs.test_resources }}
+        HAS_LAMIN: ${{ steps.test_resources.outputs.has_lamin }}
+        LAMIN_MANIFEST: ${{ runner.temp }}/sync_and_cache_lamin.json
+        CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
       run: |
         function sync_s3() {
           local s3_path="$1"
@@ -205,6 +244,11 @@ runs:
             path=$(echo "$line" | yq e '.path')
             dest=$(echo "$line" | yq e '.dest')
 
+            # lamin resources are synced below
+            if [ "$type" == "lamin" ]; then
+              continue
+            fi
+
             echo "Syncing '$path' to '$dest'..."
 
             if [ "$type" == "s3" ]; then
@@ -216,6 +260,11 @@ runs:
               exit 1
             fi
           done
+
+        # the cache key contains the exact versions, so an exact cache hit is up to date
+        if [ "$HAS_LAMIN" == "true" ] && [ "$CACHE_HIT" != "true" ]; then
+          uv run --script "$GITHUB_ACTION_PATH/lamin_sync.py" sync "$LAMIN_MANIFEST"
+        fi
 
     - name: List resources
       shell: bash
@@ -234,7 +283,11 @@ runs:
             echo "type: $type"
             echo "path: $path"
             echo "dest: $dest"
-            tree "$dest" -L 3
+            if [ -d "$dest" ]; then
+              tree "$dest" -L 3
+            else
+              ls -l "$dest"
+            fi
             echo ""
             echo "===================================="
           done

@@ -13,6 +13,8 @@ env:
   # a cache key prefix that is unique per workflow run, so that the 'cold' job
   # always syncs from scratch and the 'warm' job must hit the cache it created
   CACHE_KEY_PREFIX: fixture__${{ github.run_id }}__${{ github.run_attempt }}__
+  # an unset secret is an empty string, which must result in anonymous access
+  LAMIN_API_KEY: ${{ secrets.LAMIN_API_KEY }}
 
 jobs:
   cold:
@@ -21,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fixture: [s3]
+        fixture: [s3, lamin]
     steps:
       - uses: actions/checkout@v7
 
@@ -57,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fixture: [s3]
+        fixture: [s3, lamin]
     steps:
       - uses: actions/checkout@v7
 

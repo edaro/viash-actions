@@ -1,4 +1,10 @@
-# viash-actions v7.0.2
+# viash-actions v7.1.0
+
+## New functionality
+
+* `project/sync-and-cache`: Add support for LaminDB artifacts and collections as test resources, e.g. `path: lamin://<owner>/<instance>/collection/<uid>` (PR #76).
+
+* `.github/workflows/test.yaml`: Add an optional `LAMIN_API_KEY` secret for test resources stored in a private LaminDB instance (PR #76).
 
 ## Minor changes
 
