@@ -1,3 +1,9 @@
+# viash-actions v7.0.2
+
+## Minor changes
+
+* Add a workflow that tests `project/sync-and-cache` against a fixture project: a cold sync, a cache hit, a resync that removes stray files, and a check that the cache key is unchanged since v6 (PR #75).
+
 # viash-actions v7.0.1
 
 ## Bug fixes

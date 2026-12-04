@@ -1,0 +1,8 @@
+# Fixture for .github/workflows/test-sync-and-cache.yaml
+# A small, public and unchanging folder from the AWS iGenomes bucket.
+name: fixture_s3
+info:
+  test_resources:
+    - type: s3
+      path: s3://ngi-igenomes/igenomes/PhiX/Illumina/RTA/Sequence/BWAIndex/
+      dest: resources_test/phix_bwa
