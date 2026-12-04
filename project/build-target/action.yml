@@ -91,7 +91,7 @@ runs:
       run: |
         yq eval '.version = strenv(VERSION)' -i _viash.yaml
 
-    - uses: viash-io/viash-actions/ns-build@v6
+    - uses: viash-io/viash-actions/ns-build@v7
       with:
         parallel: true
         config_mod: ${{ steps.defaults.outputs.config_mod }}
@@ -99,7 +99,7 @@ runs:
 
     - name: Build nextflow schemas
       if: ${{ inputs.viash_pro_token != '' }}
-      uses: viash-io/viash-actions/pro/build-nextflow-schemas@v6
+      uses: viash-io/viash-actions/pro/build-nextflow-schemas@v7
       with:
         target_dir: ${{ inputs.project_directory }}/${{ steps.defaults.outputs.target_dir }}
         viash_pro_token: ${{ inputs.viash_pro_token }}
@@ -108,7 +108,7 @@ runs:
    
     - name: Build parameter files
       if: ${{ inputs.viash_pro_token != '' }}
-      uses: viash-io/viash-actions/pro/build-nextflow-params@v6
+      uses: viash-io/viash-actions/pro/build-nextflow-params@v7
       with:
         target_dir: ${{ inputs.project_directory }}/${{ steps.defaults.outputs.target_dir }}
         viash_pro_token: ${{ inputs.viash_pro_token }}
