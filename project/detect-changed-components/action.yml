@@ -73,6 +73,8 @@ runs:
         path: ${{ inputs.project_directory }}
         separator: ","
         diff_relative: true
+        # the output is passed via env, so it doesn't need to be escaped
+        safe_output: false
 
     # Note: a component's resources is detected using a jq statement. 
     # Example usage of the jq statement:

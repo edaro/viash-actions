@@ -1,10 +1,11 @@
 # Fixture for .github/workflows/test-sync-and-cache.yaml
+# Public resources from the laminlabs/lamindata instance.
 name: fixture_lamin
 info:
   test_resources:
     # a collection, resolved to its latest version (16-character stem uid)
     - path: lamin://laminlabs/lamindata/collection/2wUs6V1OuGzp5Ll4
-      dest: resources_test
+      dest: resources_test/fasta
       strip_prefix: fasta/
     # a file artifact, pinned to an exact version (20-character uid)
     - type: lamin
@@ -13,6 +14,3 @@ info:
     # a folder artifact, resolved to its latest version
     - path: lamin://laminlabs/lamindata/artifact/2r8SFCH8TlydF0xn
       dest: resources_test/iris/study1_raw_images
-    # an s3 resource nested inside the collection's dest
-    - path: s3://lamindata/fasta/
-      dest: resources_test/s3/fasta

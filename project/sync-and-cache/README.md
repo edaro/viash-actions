@@ -17,12 +17,9 @@ Supported storage types:
 
 - `s3`: Syncs resources from an S3 bucket.
 - `gs`: Syncs resources from a Google Cloud Storage bucket.
-- `lamin`: Syncs an artifact or the artifacts of a collection from a
+- `lamin`: Syncs an artifact, or the artifacts of a collection, from a
   LaminDB instance.
 - Create a GitHub issue if you need support for other storage types.
-
-The type is inferred from the path if not specified. After syncing,
-files under `dest` that do not belong to the resource are removed.
 
 Example:
 
@@ -37,28 +34,22 @@ info:
       dest: my-other-folder
     - type: lamin
       path: lamin://my-org/my-instance/collection/abcdEFGH12345678
-      dest: resources_test
-    - path: lamin://my-org/my-instance/artifact/abcdEFGH123456780000
-      dest: resources_test/common/pancreas/dataset.anndata.zarr
+      dest: my-collection
 ```
 
 LaminDB resources:
 
-- `path` has the form `lamin://<owner>/<instance>/artifact/<uid>` or
+- `path` is `lamin://<owner>/<instance>/artifact/<uid>` or
   `lamin://<owner>/<instance>/collection/<uid>`. A 20-character uid pins
   an exact version, a 16-character stem uid resolves to the latest
   version.
-- An artifact (a file or a folder) is downloaded to exactly `dest`.
-- Each artifact of a collection is downloaded to `<dest>/<key>`. Use the
-  optional field `strip_prefix` to remove a prefix from the start of
-  each key.
-- The cache key is derived from the uids and hashes of the resolved
-  artifacts and collections, so it changes exactly when their content
-  changes.
+- An artifact (a file or a folder) is downloaded to `dest`. The
+  artifacts of a collection are downloaded to `<dest>/<key>`; use the
+  optional `strip_prefix` to remove a prefix from each key.
+- `dest` is replaced on every sync, so it cannot overlap with the `dest`
+  of another test resource.
 - Public instances are read anonymously. For private instances, set the
   `LAMIN_API_KEY` environment variable.
-- Requires [uv](https://docs.astral.sh/uv/), which is installed by this
-  action if needed.
 
 ### Inputs
 

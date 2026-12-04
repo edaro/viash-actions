@@ -71,10 +71,10 @@ runs:
       id: latestrelease
       env:
         TOOLS_VERSION: ${{ inputs.tools_version }}
-        VIASH_PRO_TOKEN: ${{ inputs.viash_pro_token }}
+        PRO_TOKEN: ${{ inputs.viash_pro_token }}
       run: |
         if [ "$TOOLS_VERSION" == "latest" ]; then
-          RELEASE_TAG=$(curl -s -L -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $VIASH_PRO_TOKEN" -H "X-GitHub-Api-Version: 2022-11-28" https://api.github.com/repos/viash-io/viash_tools/releases/latest | jq -r '.tag_name')
+          RELEASE_TAG=$(curl -s -L -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $PRO_TOKEN" -H "X-GitHub-Api-Version: 2022-11-28" https://api.github.com/repos/viash-io/viash_tools/releases/latest | jq -r '.tag_name')
         else
           RELEASE_TAG="$TOOLS_VERSION"
         fi
@@ -84,10 +84,10 @@ runs:
     - name: 'Checkout viash_tools'
       shell: bash
       env:
-        VIASH_PRO_TOKEN: ${{ inputs.viash_pro_token }}
+        PRO_TOKEN: ${{ inputs.viash_pro_token }}
         RELEASE_TAG: ${{ steps.latestrelease.outputs.releasetag }}
       run: |
-        git clone "https://${VIASH_PRO_TOKEN}@github.com/viash-io/viash_tools.git" "$RUNNER_TEMP/viash_tools" -b "$RELEASE_TAG"
+        git clone "https://${PRO_TOKEN}@github.com/viash-io/viash_tools.git" "$RUNNER_TEMP/viash_tools" -b "$RELEASE_TAG"
     - name: 'Generate quarto markdown files.'
       shell: bash
       id: generate-schemas

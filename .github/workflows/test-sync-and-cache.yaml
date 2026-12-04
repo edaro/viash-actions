@@ -13,6 +13,8 @@ env:
   # a cache key prefix that is unique per workflow run, so that the 'cold' job
   # always syncs from scratch and the 'warm' job must hit the cache it created
   CACHE_KEY_PREFIX: fixture__${{ github.run_id }}__${{ github.run_attempt }}__
+  # an unset secret is an empty string, which must result in anonymous access
+  LAMIN_API_KEY: ${{ secrets.LAMIN_API_KEY }}
 
 jobs:
   cold:
@@ -28,9 +30,6 @@ jobs:
       - name: Sync and cache
         id: sync
         uses: ./project/sync-and-cache
-        # an unset secret is an empty string, which must result in anonymous access
-        env:
-          LAMIN_API_KEY: ${{ secrets.LAMIN_API_KEY }}
         with:
           project_directory: .github/fixtures/${{ matrix.fixture }}
           cache_key_prefix: ${{ env.CACHE_KEY_PREFIX }}${{ matrix.fixture }}__
@@ -67,9 +66,6 @@ jobs:
       - name: Sync and cache
         id: sync
         uses: ./project/sync-and-cache
-        # an unset secret is an empty string, which must result in anonymous access
-        env:
-          LAMIN_API_KEY: ${{ secrets.LAMIN_API_KEY }}
         with:
           project_directory: .github/fixtures/${{ matrix.fixture }}
           cache_key_prefix: ${{ env.CACHE_KEY_PREFIX }}${{ matrix.fixture }}__
@@ -103,9 +99,6 @@ jobs:
       - name: Sync again
         id: resync
         uses: ./project/sync-and-cache
-        # an unset secret is an empty string, which must result in anonymous access
-        env:
-          LAMIN_API_KEY: ${{ secrets.LAMIN_API_KEY }}
         with:
           project_directory: .github/fixtures/${{ matrix.fixture }}
           cache_key_prefix: ${{ env.CACHE_KEY_PREFIX }}${{ matrix.fixture }}__resync__
@@ -127,7 +120,7 @@ jobs:
       - name: Copy fixture
         run: cp -r .github/fixtures/s3 fixture_s3_v6
 
-      # last commit before this repository was modernised
+      # last v6 commit before the v7 changes
       - name: Sync and cache (v6)
         id: v6
         uses: edaro/viash-actions/project/sync-and-cache@74c25172a97818ebc72ea007bb123d462085fe7d
