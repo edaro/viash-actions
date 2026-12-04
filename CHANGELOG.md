@@ -1,3 +1,9 @@
+# viash-actions v7.0.2
+
+## Bug fixes
+
+* `project/build-target`: Build the Nextflow schemas with `pro/build-nextflow-schemas` instead of `pro/build-nextflow-params` (PR #74).
+
 # viash-actions v7.0.1
 
 ## Bug fixes
