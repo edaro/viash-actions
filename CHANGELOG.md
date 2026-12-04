@@ -1,3 +1,9 @@
+# viash-actions v7.0.1
+
+## Bug fixes
+
+* `.github/workflows/build.yaml`, `.github/workflows/test.yaml`: Use the `v7` actions instead of the `v6` actions (PR #73).
+
 # viash-actions v7.0.0
 
 ## Breaking changes
