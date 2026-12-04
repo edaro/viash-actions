@@ -1,7 +1,7 @@
-2f2ba86245ace12818707ecfec92c9b4  resources_test/KLF4.fasta
-5866c4b733f0fb76d010672780efe91d  resources_test/MYC.fasta
-fbb88982f7853bd89ad301356ea56eea  resources_test/PO5F1.fasta
-0b9abfc9a1571a4e12004a5f76a0709d  resources_test/SOX2.fasta
+2f2ba86245ace12818707ecfec92c9b4  resources_test/fasta/KLF4.fasta
+5866c4b733f0fb76d010672780efe91d  resources_test/fasta/MYC.fasta
+fbb88982f7853bd89ad301356ea56eea  resources_test/fasta/PO5F1.fasta
+0b9abfc9a1571a4e12004a5f76a0709d  resources_test/fasta/SOX2.fasta
 bb9ce9f67ee1da7a69933d0d0bba16b8  resources_test/iris/study1_raw_images/iris-0879d3f5b337fe512da1c7bf1d2bfd7616d744d3eef7fa532455a879d5cc4ba0.jpg
 a13ae97cb9d40df899da180097728176  resources_test/iris/study1_raw_images/iris-0b486eebacd93e114a6ec24264e035684cebe7d2074eb71eb1a71dd70bf61e8f.jpg
 f27441ae1e933c86142f7fe805fb5fd7  resources_test/iris/study1_raw_images/iris-0ff5ba898a0ec179a25ca217af45374fdd06d606bb85fc29294291facad1776a.jpg
@@ -52,7 +52,3 @@ c641c8b10dd02111c91578a25d938056  resources_test/iris/study1_raw_images/iris-e8d
 fa8b0bcd1296adbe571961b547b53adb  resources_test/iris/study1_raw_images/iris-fac5f8c23d8c50658db0f4e4a074c2f7771917eb52cbdf6eda50c12889510cf4.jpg
 1ad9b5e93c6aaab9fbaa987794edbe7c  resources_test/iris/study1_raw_images/meta.csv
 c533195dc4253503071a19d42f08e877  resources_test/random/randomfile.txt
-2f2ba86245ace12818707ecfec92c9b4  resources_test/s3/fasta/KLF4.fasta
-5866c4b733f0fb76d010672780efe91d  resources_test/s3/fasta/MYC.fasta
-fbb88982f7853bd89ad301356ea56eea  resources_test/s3/fasta/PO5F1.fasta
-0b9abfc9a1571a4e12004a5f76a0709d  resources_test/s3/fasta/SOX2.fasta

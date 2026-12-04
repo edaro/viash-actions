@@ -10,11 +10,8 @@ description: |
 
     - `s3`: Syncs resources from an S3 bucket.
     - `gs`: Syncs resources from a Google Cloud Storage bucket.
-    - `lamin`: Syncs an artifact or the artifacts of a collection from a LaminDB instance.
+    - `lamin`: Syncs an artifact, or the artifacts of a collection, from a LaminDB instance.
     - Create a GitHub issue if you need support for other storage types.
-
-  The type is inferred from the path if not specified. After syncing, files under
-  `dest` that do not belong to the resource are removed.
 
   Example:
 
@@ -29,24 +26,21 @@ description: |
         dest: my-other-folder
       - type: lamin
         path: lamin://my-org/my-instance/collection/abcdEFGH12345678
-        dest: resources_test
-      - path: lamin://my-org/my-instance/artifact/abcdEFGH123456780000
-        dest: resources_test/common/pancreas/dataset.anndata.zarr
+        dest: my-collection
   ```
 
   LaminDB resources:
 
-    - `path` has the form `lamin://<owner>/<instance>/artifact/<uid>` or
-      `lamin://<owner>/<instance>/collection/<uid>`. A 20-character uid pins an exact
-      version, a 16-character stem uid resolves to the latest version.
-    - An artifact (a file or a folder) is downloaded to exactly `dest`.
-    - Each artifact of a collection is downloaded to `<dest>/<key>`. Use the optional field
-      `strip_prefix` to remove a prefix from the start of each key.
-    - The cache key is derived from the uids and hashes of the resolved artifacts and
-      collections, so it changes exactly when their content changes.
-    - Public instances are read anonymously. For private instances, set the `LAMIN_API_KEY`
-      environment variable.
-    - Requires [uv](https://docs.astral.sh/uv/), which is installed by this action if needed.
+    - `path` is `lamin://<owner>/<instance>/artifact/<uid>` or
+      `lamin://<owner>/<instance>/collection/<uid>`. A 20-character uid pins an
+      exact version, a 16-character stem uid resolves to the latest version.
+    - An artifact (a file or a folder) is downloaded to `dest`. The artifacts of a
+      collection are downloaded to `<dest>/<key>`; use the optional `strip_prefix`
+      to remove a prefix from each key.
+    - `dest` is replaced on every sync, so it cannot overlap with the `dest` of
+      another test resource.
+    - Public instances are read anonymously. For private instances, set the
+      `LAMIN_API_KEY` environment variable.
 inputs:
   project_directory:
     required: false
@@ -90,13 +84,7 @@ runs:
         "
 
         test_resources=$(yq e "$yq_script" "_viash.yaml")
-
-        # write the test resources as json, for lamin_sync.py
-        work_dir=$(mktemp -d "$RUNNER_TEMP/sync_and_cache.XXXXXX")
-        yq -o=json '.info.test_resources | map(.type = .type // (.path | sub("://.*", "")))' "_viash.yaml" \
-          > "$work_dir/test_resources.json"
-        has_lamin=$(jq 'any(.[]; .type == "lamin")' "$work_dir/test_resources.json")
-        echo "work_dir=$work_dir" >> "$GITHUB_OUTPUT"
+        has_lamin=$(yq e '.info.test_resources | any_c((.type // (.path | sub("://.*", ""))) == "lamin")' "_viash.yaml")
         echo "has_lamin=$has_lamin" >> "$GITHUB_OUTPUT"
 
         # fetch the test resource destination paths
@@ -130,21 +118,17 @@ runs:
       env:
         TEST_RESOURCES: ${{ steps.test_resources.outputs.test_resources }}
         CACHE_KEY_PREFIX: ${{ inputs.cache_key_prefix }}
-        WORK_DIR: ${{ steps.test_resources.outputs.work_dir }}
         HAS_LAMIN: ${{ steps.test_resources.outputs.has_lamin }}
+        LAMIN_MANIFEST: ${{ runner.temp }}/sync_and_cache_lamin.json
       run: |
         if [ -z "$TEST_RESOURCES" ]; then
           echo "cache_key=" >> "$GITHUB_OUTPUT"
           exit 0
         fi
 
-        # resolve lamin uids and hashes once, the sync step reuses the manifest
-        lamin_manifest="$WORK_DIR/lamin_manifest.json"
+        # look up the exact versions of the lamin resources
         if [ "$HAS_LAMIN" == "true" ]; then
-          LAMIN_CACHE_DIR="$WORK_DIR/lamin_cache" \
-            uv run --script "$GITHUB_ACTION_PATH/lamin_sync.py" resolve \
-            --resources "$WORK_DIR/test_resources.json" \
-            --manifest "$lamin_manifest"
+          uv run --script "$GITHUB_ACTION_PATH/lamin_sync.py" resolve "$LAMIN_MANIFEST"
         fi
 
         function s3_ls() {
@@ -161,7 +145,6 @@ runs:
         }
 
         ls_content=$(
-          index=0
           echo "$TEST_RESOURCES" | \
             while read -r line; do
               type=$(echo "$line" | yq e '.type')
@@ -176,16 +159,13 @@ runs:
               elif [ "$type" == "gs" ]; then
                 gs_ls "$path"
               elif [ "$type" == "lamin" ]; then
-                jq -r --argjson index "$index" \
-                  '.resources[] | select(.index == $index) | .key_lines[]' \
-                  "$lamin_manifest" || exit 1
+                jq --arg path "$path" '.[] | select(.path == $path)' "$LAMIN_MANIFEST"
               else
                 echo "Unsupported storage type: '$type' for bucket '$path'."
                 exit 1
               fi
 
               echo ""
-              index=$((index + 1))
             done
         )
 
@@ -232,8 +212,8 @@ runs:
       working-directory: ${{ inputs.project_directory }}
       env:
         TEST_RESOURCES: ${{ steps.test_resources.outputs.test_resources }}
-        WORK_DIR: ${{ steps.test_resources.outputs.work_dir }}
         HAS_LAMIN: ${{ steps.test_resources.outputs.has_lamin }}
+        LAMIN_MANIFEST: ${{ runner.temp }}/sync_and_cache_lamin.json
         CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
       run: |
         function sync_s3() {
@@ -262,7 +242,7 @@ runs:
             path=$(echo "$line" | yq e '.path')
             dest=$(echo "$line" | yq e '.dest')
 
-            # lamin resources are synced below, after s3 and gs
+            # lamin resources are synced below
             if [ "$type" == "lamin" ]; then
               continue
             fi
@@ -279,17 +259,9 @@ runs:
             fi
           done
 
-        if [ "$HAS_LAMIN" == "true" ]; then
-          lamin_args=()
-          if [ "$CACHE_HIT" == "true" ]; then
-            lamin_args+=(--cache-hit)
-          fi
-          # downloads are moved from the lamin cache into the destinations
-          LAMIN_CACHE_DIR="$WORK_DIR/lamin_cache" \
-            uv run --script "$GITHUB_ACTION_PATH/lamin_sync.py" sync \
-            --manifest "$WORK_DIR/lamin_manifest.json" \
-            "${lamin_args[@]}"
-          rm -rf "$WORK_DIR/lamin_cache"
+        # the cache key contains the exact versions, so an exact cache hit is up to date
+        if [ "$HAS_LAMIN" == "true" ] && [ "$CACHE_HIT" != "true" ]; then
+          uv run --script "$GITHUB_ACTION_PATH/lamin_sync.py" sync "$LAMIN_MANIFEST"
         fi
 
     - name: List resources
