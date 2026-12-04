@@ -1,3 +1,9 @@
+# viash-actions v7.0.2
+
+## Documentation
+
+* Use the `v7` actions in the usage examples of the READMEs (PR #77).
+
 # viash-actions v7.0.1
 
 ## Bug fixes

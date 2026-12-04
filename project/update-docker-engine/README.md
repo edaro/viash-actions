@@ -32,5 +32,5 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Update Docker Engine
-        uses: viash-io/viash-actions/project/update-docker-engine@v6
+        uses: viash-io/viash-actions/project/update-docker-engine@v7
 ```

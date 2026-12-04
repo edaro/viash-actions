@@ -51,7 +51,7 @@ jobs:
     steps:
     - name: Setup vlint
       id: setup-vlint
-      uses: viash-io/viash-actions/pro/setup-vlint@v6
+      uses: viash-io/viash-actions/pro/setup-vlint@v7
       with:
         token: ${{ secrets.VLINT_TOKEN }}
 

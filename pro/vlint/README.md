@@ -62,12 +62,12 @@ jobs:
       uses: actions/checkout@v6
 
     - name: Setup vlint
-      uses: viash-io/viash-actions/pro/setup-vlint@v6
+      uses: viash-io/viash-actions/pro/setup-vlint@v7
       with:
         token: ${{ secrets.VLINT_TOKEN }}
 
     - name: Format and lint Viash configs with vlint
-      uses: viash-io/viash-actions/pro/vlint@v6
+      uses: viash-io/viash-actions/pro/vlint@v7
 ```
 
 ### Optional token
@@ -109,14 +109,14 @@ jobs:
 
     - name: Setup vlint
       id: setup-vlint
-      uses: viash-io/viash-actions/pro/setup-vlint@v6
+      uses: viash-io/viash-actions/pro/setup-vlint@v7
       with:
         token: ${{ secrets.VLINT_TOKEN }}
         on_missing_token: skip
 
     - name: Format and lint Viash configs with vlint
       if: steps.setup-vlint.outputs.installed == 'true'
-      uses: viash-io/viash-actions/pro/vlint@v6
+      uses: viash-io/viash-actions/pro/vlint@v7
 ```
 
 #### Two jobs
@@ -167,10 +167,10 @@ jobs:
       uses: actions/checkout@v6
 
     - name: Setup vlint
-      uses: viash-io/viash-actions/pro/setup-vlint@v6
+      uses: viash-io/viash-actions/pro/setup-vlint@v7
       with:
         token: ${{ secrets.VLINT_TOKEN }}
 
     - name: Format and lint Viash configs with vlint
-      uses: viash-io/viash-actions/pro/vlint@v6
+      uses: viash-io/viash-actions/pro/vlint@v7
 ```

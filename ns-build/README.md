@@ -80,8 +80,8 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Install Viash
-        uses: viash-io/viash-actions/setup@v6
+        uses: viash-io/viash-actions/setup@v7
 
       - name: viash ns build
-        uses: viash-io/viash-actions/ns-build@v6
+        uses: viash-io/viash-actions/ns-build@v7
 ```

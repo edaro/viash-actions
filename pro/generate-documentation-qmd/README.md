@@ -66,7 +66,7 @@ jobs:
     
     steps:
     - name: Install Viash
-      uses: viash-io/viash-actions/setup@v6
+      uses: viash-io/viash-actions/setup@v7
 
     - name: Check out repository
       uses: actions/checkout@v7
@@ -74,7 +74,7 @@ jobs:
         path: project
 
     - name: Build quarto markdown documentation files for Viash components
-      uses: viash-io/viash-actions/pro/generate-documentation-qmd@v6
+      uses: viash-io/viash-actions/pro/generate-documentation-qmd@v7
       with:
         project_dir: project
         src: src

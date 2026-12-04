@@ -66,5 +66,5 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Sync and cache test resources specified by the project config
-        uses: viash-io/viash-actions/project/sync-and-cache@v6
+        uses: viash-io/viash-actions/project/sync-and-cache@v7
 ```
