@@ -1,19 +1,12 @@
-# viash-actions v7.0.0
+# edaro/viash-actions (unreleased)
+
+This fork follows viash-io/viash-actions v7.0.0 (see below; PR numbers there refer to viash-io/viash-actions). On top of it:
 
 ## Breaking changes
 
-* All actions and reusable workflows now refer to `edaro/viash-actions/...@v7` instead of `viash-io/viash-actions/...@v6` (PR edaro/viash-actions#1).
-
-* `ns-build`, `ns-list`: Run on Node 24 instead of the deprecated Node 20 (PR edaro/viash-actions#1).
-
-* Bump third-party actions to their latest major versions, which run on Node 24 (PR edaro/viash-actions#1):
-  - `actions/checkout@v7`
-  - `actions/cache@v6`, `actions/cache/restore@v6`
-  - `tj-actions/changed-files` v47.0.6, `docker/login-action` v4.8.0, `peaceiris/actions-gh-pages` v4.1.0 and `data-intuitive/reclaim-the-bytes` v2, pinned by commit SHA.
+* All actions and reusable workflows refer to `edaro/viash-actions/...@v7` instead of `viash-io/viash-actions/...@v6`.
 
 ## New functionality
-
-* `project/sync-and-cache`: Add a `cache_hit` output (PR edaro/viash-actions#1).
 
 * `project/sync-and-cache`: Add support for LaminDB artifacts and collections as test resources, e.g. `path: lamin://<owner>/<instance>/collection/<uid>` (PR edaro/viash-actions#2).
 
@@ -21,35 +14,55 @@
 
 ## Minor changes
 
-* All actions and reusable workflows: Pass expressions to `run:` scripts via `env:` instead of interpolating `${{ ... }}` directly, to prevent script injection (PR edaro/viash-actions#1).
-
-* `.github/workflows/build.yaml`, `.github/workflows/test.yaml`: Add a minimal `permissions:` block (PR edaro/viash-actions#1).
-
-* `project/sync-and-cache-s3`: Emit the deprecation message as a GitHub warning annotation (PR edaro/viash-actions#1).
-
 * Add CI for this repository: `actionlint` for the workflows, `shellcheck` for the scripts in the composite actions, and a workflow that tests `project/sync-and-cache` against fixture projects (PR edaro/viash-actions#1).
 
-* Add CI that runs `setup` with and without a `version` input (PR edaro/viash-actions#3).
+## Bug fixes
+
+* `project/build-target`: Build the Nextflow schemas with `pro/build-nextflow-schemas` instead of `pro/build-nextflow-params`.
+
+# viash-actions v7.0.0
+
+## Breaking changes
+
+* Removed `project/check-concurrent-pr` (PR #69).
+
+## New functionality
+
+* `pro/setup-vlint`: New action to install vlint (PR #58).
+
+* `pro/vlint`: New action to check the formatting of Viash configs and lint them with vlint (PR #58).
+
+* `project/sync-and-cache`: Add `cache_hit` output (PR #61).
+
+## Minor changes
+
+* `ns-build`, `ns-list`: Run on Node 24 instead of the deprecated Node 20 (PR #66).
+
+* `.github/workflows/build.yaml`, `.github/workflows/test.yaml`: Add minimal `permissions` (PR #67).
+
+* Bump `actions/checkout` to v7, `actions/cache` to v6 and `docker/login-action` to v4 (PR #51, #53, #54, #55, #68).
+
+* `project/detect-changed-components`: Bump `tj-actions/changed-files` from v44 to v47.0.6 (PR #68).
+
+* Pin third-party actions by commit SHA and let Dependabot also update the composite actions (PR #68).
+
+* `project/sync-and-cache-s3`: Show the deprecation message as a warning (PR #62).
+
+* Fix action paths in the readme examples (PR #60).
+
+* Add a workflow for testing the `setup` action (PR #65).
 
 ## Bug fixes
 
 * `project/sync-and-cache`: Add `--delete` flag to sync commands so files removed from the remote source are also removed locally (PR #56).
 
-* `project/check-concurrent-pr`: Detect the default branch correctly; `$GITHUB_DEFAULT_BRANCH` is not set by GitHub Actions (PR edaro/viash-actions#1).
+* `pro/build-nextflow-params`, `pro/build-nextflow-schemas`, `pro/generate-documentation-qmd`: Use `viash_pro_token` to look up the latest viash_tools release (PR #59).
 
-* `project/detect-changed-components`: Quote array expansions so that file paths with spaces are matched correctly (PR edaro/viash-actions#1).
+* `pro/generate-documentation-qmd`: Fix `write_index` input validation never catching invalid values (PR #64).
 
-* `pro/build-nextflow-params`, `pro/build-nextflow-schemas`, `pro/generate-documentation-qmd`: Use `viash_pro_token` to look up the latest `viash_tools` release; the non-existent input `token` was used before (PR edaro/viash-actions#1).
+* All composite actions and reusable workflows: Pass expressions to `run` scripts via `env` to prevent script injection (PR #70).
 
-* `pro/build-nextflow-schemas`: Generate one schema per component again; only the first component's output path was passed to the generator (PR edaro/viash-actions#1).
-
-* `pro/generate-documentation-qmd`: Validate the `write_index` input correctly (PR edaro/viash-actions#1).
-
-* `project/update-docker-engine`: Fix quoting of the apt source line (PR edaro/viash-actions#1).
-
-* Fix the action paths in the README examples, e.g. `project/sync-and-cache` instead of `sync-and-cache` (PR edaro/viash-actions#1).
-
-* `setup`, `project/build-target`, `pro/build-nextflow-params`, `pro/build-nextflow-schemas`: Don't use environment variables that Viash reads, such as `VIASH_VERSION`; `setup` failed without a `version` input (PR edaro/viash-actions#3).
+* `project/detect-changed-components`: Fix detection of changed files with spaces or special characters in their path (PR #70).
 
 # viash-actions v6.7.3
 
@@ -291,7 +304,7 @@
 
 ## New features
 
-* `pro/generate-documentation-qmd`: Added `working_directory` option. 
+* `pro/generate-documentation-qmd`: Added `working_directory` option.
 
 ## Bug fixes
 
