@@ -1,6 +1,6 @@
 # edaro/viash-actions (unreleased)
 
-This fork follows viash-io/viash-actions v7.0.0 (see below; PR numbers there refer to viash-io/viash-actions). On top of it:
+This fork follows viash-io/viash-actions v7.0.1 (see below; PR numbers there refer to viash-io/viash-actions). On top of it:
 
 ## Breaking changes
 
@@ -19,6 +19,12 @@ This fork follows viash-io/viash-actions v7.0.0 (see below; PR numbers there ref
 ## Bug fixes
 
 * `project/build-target`: Build the Nextflow schemas with `pro/build-nextflow-schemas` instead of `pro/build-nextflow-params`.
+
+# viash-actions v7.0.1
+
+## Bug fixes
+
+* `.github/workflows/build.yaml`, `.github/workflows/test.yaml`: Use the `v7` actions instead of the `v6` actions (PR #73).
 
 # viash-actions v7.0.0
 
