@@ -24,7 +24,7 @@ instance, pass a LaminDB API key:
 ``` {yaml}
 jobs:
   test:
-    uses: viash-io/viash-actions/.github/workflows/test.yaml@v6
+    uses: viash-io/viash-actions/.github/workflows/test.yaml@v7
     secrets:
       LAMIN_API_KEY: ${{ secrets.LAMIN_API_KEY }}
 ```
