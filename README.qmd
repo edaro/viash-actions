@@ -8,7 +8,7 @@ format: gfm
 library(tidyverse)
 
 repo_name <- "viash-io/viash-actions"
-latest_stable_version <- "v6"
+latest_stable_version <- "v7"
 
 actions <- tibble(
   file = list.files(".", full.names = TRUE, recursive = TRUE, pattern = "action.yml"),

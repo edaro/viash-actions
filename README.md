@@ -33,7 +33,7 @@ Pro](https://www.data-intuitive.com/services/viashpro.html) actions:
 4.  [`pro/setup-vlint`](pro/setup-vlint) - Setup vlint
 5.  [`pro/vlint`](pro/vlint) - Format and lint Viash configs with vlint
 
-We recommend using `v6` for your actions.
+We recommend using `v7` for your actions.
 
 ## Release Management
 
