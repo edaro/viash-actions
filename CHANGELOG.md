@@ -1,24 +1,24 @@
-# edaro/viash-actions (unreleased)
+# edaro/viash-actions v7.0.1-edaro.1
 
-This fork follows viash-io/viash-actions v7.0.1 (see below; PR numbers there refer to viash-io/viash-actions). On top of it:
+This fork follows viash-io/viash-actions v7.0.1 (see below; PR numbers there refer to viash-io/viash-actions), plus the changes we submitted upstream in viash-io/viash-actions#74, #75, #76 and #77. On top of it:
 
 ## Breaking changes
 
-* All actions and reusable workflows refer to `edaro/viash-actions/...@v7` instead of `viash-io/viash-actions/...@v6`.
+* All actions and reusable workflows refer to `edaro/viash-actions/...@v7` instead of `viash-io/viash-actions/...@v6` (viash-io/viash-actions#74, #77).
 
 ## New functionality
 
-* `project/sync-and-cache`: Add support for LaminDB artifacts and collections as test resources, e.g. `path: lamin://<owner>/<instance>/collection/<uid>` (PR edaro/viash-actions#2).
+* `project/sync-and-cache`: Add support for LaminDB artifacts and collections as test resources, e.g. `path: lamin://<owner>/<instance>/collection/<uid>` (PR edaro/viash-actions#2, viash-io/viash-actions#76).
 
-* `.github/workflows/test.yaml`: Add an optional `LAMIN_API_KEY` secret for test resources stored in a private LaminDB instance (PR edaro/viash-actions#2).
+* `.github/workflows/test.yaml`: Add an optional `LAMIN_API_KEY` secret for test resources stored in a private LaminDB instance (PR edaro/viash-actions#2, viash-io/viash-actions#76).
 
 ## Minor changes
 
-* Add CI for this repository: `actionlint` for the workflows, `shellcheck` for the scripts in the composite actions, and a workflow that tests `project/sync-and-cache` against fixture projects (PR edaro/viash-actions#1).
+* Add CI for this repository: `actionlint` for the workflows, `shellcheck` for the scripts in the composite actions, and a workflow that tests `project/sync-and-cache` against fixture projects (PR edaro/viash-actions#1, viash-io/viash-actions#75).
 
 ## Bug fixes
 
-* `project/build-target`: Build the Nextflow schemas with `pro/build-nextflow-schemas` instead of `pro/build-nextflow-params`.
+* `project/build-target`: Build the Nextflow schemas with `pro/build-nextflow-schemas` instead of `pro/build-nextflow-params` (viash-io/viash-actions#74).
 
 # viash-actions v7.0.1
 
