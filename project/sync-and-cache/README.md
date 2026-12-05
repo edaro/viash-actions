@@ -49,7 +49,9 @@ LaminDB resources:
 - `dest` is replaced on every sync, so it cannot overlap with the `dest`
   of another test resource.
 - Public instances are read anonymously. For private instances, set the
-  `LAMIN_API_KEY` environment variable.
+  `LAMIN_API_KEY` environment variable. Note that synced resources end
+  up in the GitHub Actions cache, which pull requests (including those
+  from forks) can restore.
 
 ### Inputs
 

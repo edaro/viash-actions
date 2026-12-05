@@ -41,6 +41,8 @@ description: |
       another test resource.
     - Public instances are read anonymously. For private instances, set the
       `LAMIN_API_KEY` environment variable.
+      Note that synced resources end up in the GitHub Actions cache, which pull
+      requests (including those from forks) can restore.
 inputs:
   project_directory:
     required: false
